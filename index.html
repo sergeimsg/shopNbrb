@@ -1,0 +1,33 @@
+<select id="currency">
+    <option value="rates_usd.json">USD</option>
+    <option value="rates_eur.json">EUR</option>
+    <option value="rates_rub.json">RUB (за 100)</option>
+</select>
+
+<script>
+const ctx = document.getElementById('ratesChart');
+
+async function loadChart() {
+    const file = document.getElementById('currency').value;
+    const response = await fetch(file);   // читаем локальный JSON
+    const data = await response.json();
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: data.map(p => p.Date.slice(0, 10)),
+            datasets: [{
+                label: `BYN / ${file.includes('usd') ? 'USD' : file.includes('eur') ? 'EUR' : 'RUB'}`,
+                data: data.map(p => p.Cur_OfficialRate),
+                borderWidth: 2,
+                pointRadius: 0,
+                tension: 0.2
+            }]
+        },
+        options: { scales: { x: { ticks: { maxTicksLimit: 10 } } } }
+    });
+}
+
+document.getElementById('currency').addEventListener('change', loadChart);
+loadChart();
+</script>
