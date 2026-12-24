@@ -17,26 +17,40 @@
 
     <script>
         const ctx = document.getElementById('ratesChart');
+        let chart = null; // текущий график
 
         async function loadChart() {
             const file = document.getElementById('currency').value;
             const response = await fetch(file);
             const data = await response.json();
 
-            new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: data.map(p => p.Date.slice(0, 10)),
-                    datasets: [{
-                        label: `BYN / ${file.includes('usd') ? 'USD' : file.includes('eur') ? 'EUR' : 'RUB'}`,
-                        data: data.map(p => p.Cur_OfficialRate),
-                        borderWidth: 2,
-                        pointRadius: 0,
-                        tension: 0.2
-                    }]
-                },
-                options: { scales: { x: { ticks: { maxTicksLimit: 10 } } } }
-            });
+            const labels = data.map(p => p.Date.slice(0, 10));
+            const values = data.map(p => p.Cur_OfficialRate);
+            const label = `BYN / ${file.includes('usd') ? 'USD' : file.includes('eur') ? 'EUR' : 'RUB'}`;
+
+            if (chart) {
+                // график уже создан — обновляем данные вместо пересоздания
+                chart.data.labels = labels;
+                chart.data.datasets[0].label = label;
+                chart.data.datasets[0].data = values;
+                chart.update();
+            } else {
+                // первый запуск — создаём график
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: label,
+                            data: values,
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0.2
+                        }]
+                    },
+                    options: { scales: { x: { ticks: { maxTicksLimit: 10 } } } }
+                });
+            }
         }
 
         document.getElementById('currency').addEventListener('change', loadChart);
